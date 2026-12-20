@@ -28,7 +28,7 @@ This roadmap separates features verified in the current source from work that is
 - [ ] Add a clear capability check for executor file, HTTP and asset functions
 - [ ] Add a Studio/ModuleScript-compatible build if that is a project goal
 - [ ] Add automated static checks and a manual test checklist for desktop and mobile
-- [ ] Review and remove the hard-coded Discord webhook/reporting path before the next public release
+- [x] Removed the embedded Discord webhook, automatic error reporting and feedback/crash-report submission path from the source and deployed release
 
 ## Not currently confirmed as supported
 
