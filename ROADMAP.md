@@ -18,7 +18,7 @@ This roadmap separates features verified in the current source from work that is
 
 ## Recommended next improvements
 
-- [ ] Add a keybind control with keyboard/gamepad support and a mobile-friendly alternative
+- [x] Add a configurable keyboard shortcut to toggle the window (Right Shift by default, Escape to hide; touch toggle remains available)
 - [ ] Add confirmation dialogs and a general modal API
 - [ ] Add multi-select dropdowns (keep the existing single-select dropdown)
 - [ ] Add public methods to update control labels, values, options and enabled/visible state
@@ -38,7 +38,7 @@ These should not be advertised until implemented and tested:
 - Arbitrary themes/preset theme switching
 - Resizable windows
 - General-purpose confirmation dialogs
-- Keybind controls
+- Per-control keybind widgets and gamepad navigation
 - Multi-select controls
 - Public tab/section deletion
 - Full control enable/disable and visibility methods
