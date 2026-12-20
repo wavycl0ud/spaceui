@@ -1,45 +1,53 @@
 # SpaceUI
 
-## Getting started
+A custom Roblox UI library with tabs, sections, controls, notifications, appearance settings and configuration helpers.
 
-Load SpaceUI with:
+## Quick start
 
 ```lua
 loadstring(game:HttpGet("https://spaceui.spaceui.workers.dev/loader.lua"))()
-```
-
-The library is then available as `getgenv().SpaceUI`.
-
-## Create a window and tab
-
-```lua
-local SpaceUI = getgenv().SpaceUI
+local SpaceUI = (getgenv and getgenv().SpaceUI) or _G.SpaceUI
 
 local window = SpaceUI.new({
-    title = "My UI"
+    title = "My UI",
+    noTutorial = true,
 })
 
 local mainTab = window:tab("Main", "house")
-local mainSection = mainTab:section("Actions")
-```
+local actions = mainTab:section("Actions")
 
-## Add a button
-
-```lua
-mainSection:button("Click me", {
-    icon = "zap",
+actions:button("Say hello", {
+    icon = "hand",
     primary = true,
     callback = function()
-        window:notify("Button clicked!", "success")
-    end
+        window:notify("Hello from SpaceUI!", "success")
+    end,
 })
-```
 
-## Add another tab
+actions:toggle("Example toggle", {
+    default = false,
+    callback = function(enabled)
+        print("Toggle:", enabled)
+    end,
+})
 
-```lua
+actions:slider("Speed", "gauge", 0, 100, 50, function(value)
+    print("Speed:", value)
+end)
+
 local settingsTab = window:tab("Settings", "gear")
-local settingsSection = settingsTab:section("Options")
+settingsTab:section("About"):paragraph("Built with SpaceUI.")
 ```
 
-Add controls to a section using methods such as `button`, `toggle`, and `slider`.
+## Documentation
+
+- [Full API reference](API.md) — constructor options, every currently documented control, return values and window/config methods.
+- [Development roadmap](ROADMAP.md) — what already exists and what still needs implementation.
+
+## Notes
+
+- SpaceUI is designed for supported Roblox executor environments. It is not currently documented as a Roblox Studio plugin or ordinary ModuleScript.
+- Saving configs between sessions depends on executor file-system functions. Without them, configs are only kept in memory.
+- This repository documents the public API; it does not contain the private implementation source.
+- Examples are based on the current source audit. Test on your target executor before relying on an API in a production script.
+
