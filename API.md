@@ -1,0 +1,198 @@
+# SpaceUI API reference
+
+This page documents the public methods found in the current SpaceUI source. It intentionally does not describe planned controls as if they already exist.
+
+## Install
+
+```lua
+loadstring(game:HttpGet("https://spaceui.spaceui.workers.dev/loader.lua"))()
+local SpaceUI = (getgenv and getgenv().SpaceUI) or _G.SpaceUI
+```
+
+The loader and library are intended for Roblox executor environments. This is not a normal Roblox Studio plugin or a ModuleScript installation.
+
+## Create a window
+
+```lua
+local window = SpaceUI.new({
+    title = "My UI",
+    startHidden = false,
+    includeHome = false,
+    noTutorial = true,
+    size = UDim2.fromOffset(900, 620),
+    position = UDim2.new(0.5, 0, 0.5, 0),
+    accent = 1,
+    textBoost = 2,
+    userScale = 1.0,
+})
+```
+
+Recognised options in the current source:
+
+| Option | Purpose |
+| --- | --- |
+| `title` | Window title. |
+| `startHidden` | Start with the window hidden. |
+| `includeHome` | Include the built-in Home tab; defaults to enabled. |
+| `noTutorial` | Skip the opening toggle-button tutorial. |
+| `size` | Window size as a Roblox `UDim2`. |
+| `position` | Window position as a Roblox `UDim2`. |
+| `logoImageId` | Optional numeric Roblox image asset ID. |
+| `logoFile` | Optional local logo filename. |
+| `accent` | Accent selection/index accepted by `SpaceUI.setAccent`. |
+| `bannerFile` | Local banner filename. |
+| `bannerAnim` | Banner animation configuration passed to the banner setter. |
+| `textBoost` | Text-size adjustment. |
+| `userScale` | UI scale multiplier. |
+
+Avoid passing a webhook option. Reporting is being reviewed for removal and should not be used in public examples.
+
+## Tabs and sections
+
+```lua
+local mainTab = window:tab("Main", "house")
+local actions = mainTab:section("Actions")
+
+local settingsTab = window:tab("Settings", "gear")
+local settings = settingsTab:section("Preferences")
+```
+
+You can also create a tab and its first section together:
+
+```lua
+local tab, section = window:quickTab("Tools", "wrench", "Actions")
+```
+
+Select an existing tab with:
+
+```lua
+mainTab:select()
+```
+
+## Controls
+
+### Button
+
+```lua
+local button = actions:button("Run", {
+    icon = "zap",
+    primary = true,
+    height = 48,
+    callback = function()
+        window:notify("Action complete", "success")
+    end,
+})
+```
+
+The options-table form supports `icon`, `primary`, `height` and `callback`. The returned object has `frame`, `setText(text)` and `destroy()`.
+
+### Toggle
+
+```lua
+local toggle = actions:toggle("Enabled", {
+    icon = "check",
+    default = false,
+    callback = function(enabled)
+        print("Enabled:", enabled)
+    end,
+})
+```
+
+The returned object has `frame`, `get()`, `set(value)` and `destroy()`.
+
+### Slider
+
+```lua
+local slider = actions:slider("Speed", "gauge", 0, 100, 50, function(value)
+    print("Speed:", value)
+end)
+```
+
+Arguments: `text, icon, minimum, maximum, default, callback`. The returned object has `frame`, `get()`, `set(value)` and `destroy()`.
+
+### Dropdown
+
+```lua
+local dropdown = actions:dropdown("Mode", "list", {
+    { label = "Normal", value = "normal" },
+    { label = "Fast", value = "fast" },
+}, "normal", function(value, option)
+    print("Selected:", value)
+end)
+```
+
+Options can be strings or tables containing `label` and `value`. The returned object has `frame`, `get()`, `set(value)` and `destroy()`.
+
+### Text input
+
+```lua
+local input = settings:input("Player name", "Enter a name", function(value, enterPressed)
+    print(value, enterPressed)
+end, {
+    default = "",
+})
+```
+
+The callback runs when focus is lost. The returned object has `frame`, `get()`, `set(value)` and `destroy()`.
+
+### Label, paragraph and divider
+
+```lua
+local label = settings:label("Status: ready", { size = 14 })
+local paragraph = settings:paragraph("A longer description goes here.", { size = 14 })
+local divider = settings:divider()
+```
+
+Labels and paragraphs return `frame`, `setText(text)` and `destroy()`. Dividers return `frame` and `destroy()`.
+
+### Accent colour picker
+
+```lua
+settings:colorPicker("Accent color", function(index, accentInfo)
+    print("Accent selected:", index, accentInfo.name)
+end)
+```
+
+The current picker uses the library's built-in accent choices.
+
+## Window methods
+
+| Method | Description |
+| --- | --- |
+| `window:notify(message, kind)` | Sends a Roblox notification. Kinds used by the library include `info`, `success`, `warn` and `error`. |
+| `window:show()` | Shows the window. |
+| `window:hide()` | Hides the window. |
+| `window:toggle()` | Toggles visibility. |
+| `window:destroy()` | Disconnects tracked window connections and removes its UI. |
+| `window:attachToTopMenu(label)` | Adds a SpaceUI entry to the supported Roblox top-menu area. |
+| `window:addBuiltInSettingsAndConfigs()` | Adds the library's built-in Settings and Configs tab. |
+
+## Global configuration methods
+
+The source exposes these methods on `SpaceUI`:
+
+- `SpaceUI.saveConfig(name)`
+- `SpaceUI.loadConfig(name)`
+- `SpaceUI.deleteConfig(name)`
+- `SpaceUI.listConfigs()`
+- `SpaceUI.getConfigSnapshot()`
+- `SpaceUI.applyConfigSnapshot(table)`
+- `SpaceUI.setAccent(index)` / `SpaceUI.getAccent()`
+- `SpaceUI.setButtonHeight(px)` / `SpaceUI.getButtonHeight()`
+- `SpaceUI.setTextBoost(px)` / `SpaceUI.getTextBoost()`
+- `SpaceUI.setUserScale(scale)` / `SpaceUI.getUserScale()`
+- `SpaceUI.setNotifications(enabled)` / `SpaceUI.getNotificationsEnabled()`
+- `SpaceUI.setHaptics(enabled)` / `SpaceUI.getHapticsEnabled()`
+- `SpaceUI.setBannerFile(filename)` / `SpaceUI.getBannerFile()`
+- `SpaceUI.setBannerMotion(enabled)`
+- `SpaceUI.selectBannerPreset(name)`
+- `SpaceUI.listBannerFiles()`
+
+Config persistence uses executor file functions when available. Without those functions, configs only remain in memory for the current session. File persistence is therefore executor-dependent.
+
+## Important limitations
+
+- The current source does not expose a keybind control, confirmation-dialog control, multi-select dropdown, tab-removal API, or general control-update API.
+- The current source does not provide a Studio-safe installation path; it relies on executor-specific capabilities in several places.
+- Some callbacks and UI operations are protected with `pcall`, but that is not a substitute for a full error-reporting system.
+- This reference describes the current source snapshot, not a guarantee that every executor supports every feature.
