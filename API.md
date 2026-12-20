@@ -24,6 +24,7 @@ local window = SpaceUI.new({
     accent = 1,
     textBoost = 2,
     userScale = 1.0,
+    toggleKey = Enum.KeyCode.RightShift,
 })
 ```
 
@@ -44,6 +45,7 @@ Recognised options in the current source:
 | `bannerAnim` | Banner animation configuration passed to the banner setter. |
 | `textBoost` | Text-size adjustment. |
 | `userScale` | UI scale multiplier. |
+| `toggleKey` | Keyboard key used to show/hide the window; defaults to `Enum.KeyCode.RightShift`. Set to `false` to disable. |
 
 The old webhook/reporting option is not supported in the current release. SpaceUI does not automatically transmit feedback, crash reports, player identifiers or game-session details.
 
@@ -155,6 +157,31 @@ end)
 
 The current picker uses the library's built-in accent choices.
 
+## Keyboard controls
+
+By default, press **Right Shift** to show or hide the window. Press **Escape** to hide it. Keyboard shortcuts are ignored while a text box is focused or when Roblox marks the input as already processed (for example, chat input).
+
+Choose a different key when creating the window:
+
+```lua
+local window = SpaceUI.new({
+    title = "My UI",
+    toggleKey = Enum.KeyCode.Insert,
+})
+```
+
+Change the key later, or disable the shortcut:
+
+```lua
+window:setToggleKey(Enum.KeyCode.Home)
+window:setToggleKey("RightControl") -- key names are also accepted
+window:setToggleKey(false) -- disable the keyboard toggle
+
+local currentKey = window:getToggleKey()
+```
+
+The mouse/touch toggle button remains available even when the keyboard shortcut is disabled. `setToggleKey` returns `true` when the value is accepted and `false` for an invalid key.
+
 ## Window methods
 
 | Method | Description |
@@ -163,6 +190,8 @@ The current picker uses the library's built-in accent choices.
 | `window:show()` | Shows the window. |
 | `window:hide()` | Hides the window. |
 | `window:toggle()` | Toggles visibility. |
+| `window:setToggleKey(key)` | Changes or disables the keyboard toggle key. |
+| `window:getToggleKey()` | Returns the current `Enum.KeyCode`, or `nil` if disabled. |
 | `window:destroy()` | Disconnects tracked window connections and removes its UI. |
 | `window:attachToTopMenu(label)` | Adds a SpaceUI entry to the supported Roblox top-menu area. |
 | `window:addBuiltInSettingsAndConfigs()` | Adds the library's built-in Settings and Configs tab. |
@@ -192,7 +221,7 @@ Config persistence uses executor file functions when available. Without those fu
 
 ## Important limitations
 
-- The current source does not expose a keybind control, confirmation-dialog control, multi-select dropdown, tab-removal API, or general control-update API.
+- The current source does not expose a confirmation-dialog control, multi-select dropdown, tab-removal API, or general control-update API.
 - The current source does not provide a Studio-safe installation path; it relies on executor-specific capabilities in several places.
 - Some callbacks and UI operations are protected with `pcall`, but that is not a substitute for a full error-reporting system.
 - This reference describes the current source snapshot, not a guarantee that every executor supports every feature.
