@@ -147,7 +147,7 @@ local bind = actions:keybind("Toggle feature", Enum.KeyCode.G, function(key)
 end)
 ```
 
-Tap/click the key field and press a keyboard key to assign it. The callback runs when a new key is assigned; use your own input listener for the assigned key's later presses. On touch devices, the row can still be used as a key-assignment control when a hardware keyboard is connected.
+Tap/click the key field and press a keyboard key to assign it. The callback runs when the assigned key is pressed. Click/tap the key field and press a keyboard key to assign it. On touch-only devices, the keybind can still be displayed but requires a connected keyboard to assign/use a physical key.
 
 ### Text input
 
@@ -246,6 +246,22 @@ These methods accept a control return object (or its GuiObject `frame`). `setCon
 | `window:attachToTopMenu(label)` | Adds a SpaceUI entry to the supported Roblox top-menu area. |
 | `window:addBuiltInSettingsAndConfigs()` | Adds the library's built-in Settings and Configs tab. |
 
+## Config import/export and validation
+
+```lua
+local json, err = SpaceUI.exportConfig() -- exports current settings as versioned JSON
+if json then
+    print(json)
+end
+
+local ok, reason = SpaceUI.importConfig(json, "backup") -- optionally save under a name
+if not ok then warn(reason) end
+
+local valid, validationError = SpaceUI.validateConfigSnapshot(snapshot)
+```
+
+New snapshots use schema version 2. Older unversioned snapshots are treated as version 1 for backward compatibility. Invalid values and unsupported versions are rejected before applying settings. `SpaceUI.getCapabilities()` reports which executor file/HTTP/compilation functions are available.
+
 ## Global configuration methods
 
 The source exposes these methods on `SpaceUI`:
@@ -256,6 +272,9 @@ The source exposes these methods on `SpaceUI`:
 - `SpaceUI.listConfigs()`
 - `SpaceUI.getConfigSnapshot()`
 - `SpaceUI.applyConfigSnapshot(table)`
+- `SpaceUI.validateConfigSnapshot(table)`
+- `SpaceUI.exportConfig(name?)` / `SpaceUI.importConfig(json, saveName?)`
+- `SpaceUI.getCapabilities()`
 - `SpaceUI.setAccent(index)` / `SpaceUI.getAccent()`
 - `SpaceUI.setButtonHeight(px)` / `SpaceUI.getButtonHeight()`
 - `SpaceUI.setTextBoost(px)` / `SpaceUI.getTextBoost()`
