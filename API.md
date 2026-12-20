@@ -45,7 +45,7 @@ Recognised options in the current source:
 | `textBoost` | Text-size adjustment. |
 | `userScale` | UI scale multiplier. |
 
-Avoid passing a webhook option. Reporting is being reviewed for removal and should not be used in public examples.
+The old webhook/reporting option is not supported in the current release. SpaceUI does not automatically transmit feedback, crash reports, player identifiers or game-session details.
 
 ## Tabs and sections
 
