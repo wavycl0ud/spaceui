@@ -125,6 +125,30 @@ end)
 
 Options can be strings or tables containing `label` and `value`. The returned object has `frame`, `get()`, `set(value)` and `destroy()`.
 
+### Multi-select dropdown
+
+```lua
+local modes = actions:multiDropdown("Modes", "list", {
+    { label = "Normal", value = "normal" },
+    { label = "Fast", value = "fast" },
+    { label = "Safe", value = "safe" },
+}, { "normal" }, function(values)
+    print(table.concat(values, ", "))
+end)
+```
+
+The callback receives an array of selected values after the user presses Done. The returned object has `frame`, `get()`, `set(values)`, `destroy()` and `setVisible(boolean)`.
+
+### Keybind
+
+```lua
+local bind = actions:keybind("Toggle feature", Enum.KeyCode.G, function(key)
+    print("Pressed:", key.Name)
+end)
+```
+
+Tap/click the key field and press a keyboard key to assign it. The callback runs when a new key is assigned; use your own input listener for the assigned key's later presses. On touch devices, the row can still be used as a key-assignment control when a hardware keyboard is connected.
+
 ### Text input
 
 ```lua
@@ -182,6 +206,28 @@ local currentKey = window:getToggleKey()
 
 The mouse/touch toggle button remains available even when the keyboard shortcut is disabled. `setToggleKey` returns `true` when the value is accepted and `false` for an invalid key.
 
+## Dialogs and control management
+
+```lua
+window:confirm("Delete config?", "This cannot be undone.", function()
+    SpaceUI.deleteConfig("old-config")
+end, function()
+    print("Cancelled")
+end)
+```
+
+`window:confirm(title, message, onConfirm, onCancel)` displays an in-window confirmation popup. Tapping outside or Cancel invokes `onCancel`; Confirm invokes `onConfirm`.
+
+Control visibility, enabled state and ordering can be changed without destroying the control:
+
+```lua
+window:setControlVisible(button, false)
+window:setControlEnabled(button, false)
+window:setControlOrder(button, 2)
+```
+
+These methods accept a control return object (or its GuiObject `frame`). `setControlVisible` and `setControlEnabled` return `true` when the target is valid.
+
 ## Window methods
 
 | Method | Description |
@@ -192,6 +238,10 @@ The mouse/touch toggle button remains available even when the keyboard shortcut 
 | `window:toggle()` | Toggles visibility. |
 | `window:setToggleKey(key)` | Changes or disables the keyboard toggle key. |
 | `window:getToggleKey()` | Returns the current `Enum.KeyCode`, or `nil` if disabled. |
+| `window:confirm(title, message, onConfirm, onCancel)` | Opens a confirmation dialog. |
+| `window:setControlVisible(control, visible)` | Shows or hides a control. |
+| `window:setControlEnabled(control, enabled)` | Enables or disables descendant buttons. |
+| `window:setControlOrder(control, order)` | Changes a control frame's layout order. |
 | `window:destroy()` | Disconnects tracked window connections and removes its UI. |
 | `window:attachToTopMenu(label)` | Adds a SpaceUI entry to the supported Roblox top-menu area. |
 | `window:addBuiltInSettingsAndConfigs()` | Adds the library's built-in Settings and Configs tab. |
@@ -221,7 +271,7 @@ Config persistence uses executor file functions when available. Without those fu
 
 ## Important limitations
 
-- The current source does not expose a confirmation-dialog control, multi-select dropdown, tab-removal API, or general control-update API.
-- The current source does not provide a Studio-safe installation path; it relies on executor-specific capabilities in several places.
+- The current source now includes a basic confirmation dialog, multi-select dropdown, key-assignment row, and window methods for control visibility/enabled state/order. It still does not include tab/section removal, gamepad navigation, or a complete control-update API.
+- Keybind rows let users assign a key and notify the callback when it is assigned; scripts should bind the selected key with their own input listener.\n- The current source does not provide a Studio-safe installation path; it relies on executor-specific capabilities in several places.
 - Some callbacks and UI operations are protected with `pcall`, but that is not a substitute for a full error-reporting system.
 - This reference describes the current source snapshot, not a guarantee that every executor supports every feature.
