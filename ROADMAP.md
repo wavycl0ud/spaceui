@@ -23,7 +23,7 @@ This roadmap separates features verified in the current source from work that is
 - [x] Add a multi-select dropdown (keep the existing single-select dropdown)
 - [x] Add public control visibility, enabled-state and layout-order methods; individual controls retain their own set/get methods where available
 - [ ] Add consistent control return objects and type annotations/documentation
-- [ ] Add tab/section removal and reordering APIs (control frame ordering is available)
+- [x] Add tab/section removal and tab/control ordering APIs
 - [x] Add schema-versioned config snapshots, validation and JSON import/export
 - [x] Add executor file/HTTP/loadstring capability reporting
 - [ ] Add a Studio/ModuleScript-compatible build if that is a project goal
@@ -41,7 +41,7 @@ These should not be advertised until implemented and tested:
 - Per-control keybind widgets and gamepad navigation
 - Multi-select controls
 - Public tab/section deletion
-- Per-control text/option update methods across all control types
+- Updating dropdown option lists in-place and consistent per-control update methods
 
 ## Cost policy
 
