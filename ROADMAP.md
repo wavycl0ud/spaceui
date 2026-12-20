@@ -1,48 +1,49 @@
 # SpaceUI development roadmap
 
-This roadmap separates features verified in the current source from work that is still needed. It is not a promise that every executor supports every capability.
+This roadmap distinguishes implemented source features from work that still needs development or runtime verification.
 
-## Already present in the source
+## Implemented in the current source
 
-- [x] Window creation, visibility controls and destruction
-- [x] Tabs and sections
-- [x] Buttons, toggles, sliders and dropdowns
+- [x] Window creation, visibility controls, floating toggle and destruction
+- [x] Responsive scaling and touch/mouse interaction
+- [x] Animated tab-page transitions
+- [x] Tabs and sections, including tab/section removal and tab ordering
+- [x] Buttons, toggles, sliders, single-select dropdowns and multi-select dropdowns
 - [x] Text inputs, labels, paragraphs and dividers
-- [x] Accent colour picker
-- [x] Notifications
-- [x] Built-in appearance settings
-- [x] Banner selection/customisation
-- [x] Config save, load, list and delete (executor file APIs required for persistence)
-- [x] Basic touch/mouse interaction and responsive scaling
-- [x] Cleanup of tracked window connections during destroy
+- [x] Per-control keybind assignment for physical keyboards
+- [x] Accent colour picker with a larger selected swatch
+- [x] Notifications and haptic feedback
+- [x] Built-in appearance settings, including button size, text boost and UI scale
+- [x] Banner presets, local image selection, catalog preview and apply/download flow
+- [x] Adjustable banner height (90–200 px), with a live preview and Home banner synchronisation
+- [x] Banner height persistence in automatic settings and named config snapshots
+- [x] GIF-to-PNG-frame conversion and frame-based banner playback (executor file/custom-asset support required)
+- [x] Black-hole loading animation with a Settings toggle and a progress callback API
+- [x] Confirmation dialog and control visibility/enabled/text/value/order helpers
+- [x] Config save/load/list/delete
+- [x] Schema-versioned config snapshots, validation and JSON import/export (schema v3; older v2 exports and legacy snapshots accepted)
+- [x] Executor capability reporting
+- [x] Cleanup of tracked window connections on window destruction
+- [x] Removed the embedded Discord webhook and automatic error/feedback reporting path
 
-## Recommended next improvements
+## Still to do
 
-- [x] Add a configurable keyboard shortcut to toggle the window (Right Shift by default, Escape to hide; touch toggle remains available)
-- [x] Add a basic in-window confirmation dialog
-- [x] Add a multi-select dropdown (keep the existing single-select dropdown)
-- [x] Add public control visibility, enabled-state and layout-order methods; individual controls retain their own set/get methods where available
-- [ ] Add consistent control return objects and type annotations/documentation
-- [x] Add tab/section removal and tab/control ordering APIs
-- [x] Add schema-versioned config snapshots, validation and JSON import/export
-- [x] Add executor file/HTTP/loadstring capability reporting
-- [ ] Add a Studio/ModuleScript-compatible build if that is a project goal
-- [ ] Add automated static checks and manual PC/mobile/gamepad testing
-- [x] Removed the embedded Discord webhook, automatic error reporting and feedback/crash-report submission path from the source and deployed release
+- [ ] Add consistent typed documentation and return-object contracts for every control
+- [ ] Add an API to update dropdown options in place
+- [ ] Add gamepad navigation and focus management
+- [ ] Add a Studio/ModuleScript-compatible build if that becomes a project goal
+- [ ] Add automated Luau syntax/static checks
+- [ ] Complete manual PC, mobile, and gamepad testing across supported executors
+- [ ] Audit and clean up banner listeners when windows/sections are destroyed
 
-## Not currently confirmed as supported
+## Not currently supported
 
-These should not be advertised until implemented and tested:
-
-- Custom fonts as a public per-control API
-- Arbitrary themes/preset theme switching
+- Arbitrary custom fonts per control
+- Arbitrary user-defined themes or full theme switching
 - Resizable windows
-- General-purpose confirmation dialogs
-- Per-control keybind widgets and gamepad navigation
-- Multi-select controls
-- Public tab/section deletion
-- Updating dropdown option lists in-place and consistent per-control update methods
+- Gamepad navigation
+- Studio-safe standalone installation
 
 ## Cost policy
 
-The project can continue using GitHub's free repository hosting and the existing Cloudflare Workers setup within its free quotas. Avoid adding paid APIs, paid asset services, paid build systems or subscriptions. Check current provider quotas before increasing traffic; free tiers can have limits and may change.
+Keep the project on free GitHub and Cloudflare options where possible. Avoid paid APIs, paid asset services, subscriptions and credit-card-required tooling. Free tiers can have quotas and limits, so check them before increasing traffic.
