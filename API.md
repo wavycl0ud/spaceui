@@ -49,6 +49,16 @@ Recognised options in the current source:
 
 The old webhook/reporting option is not supported in the current release. SpaceUI does not automatically transmit feedback, crash reports, player identifiers or game-session details.
 
+Tabs and sections can be removed after creation:
+
+```lua
+section:destroy()
+tab:destroy()
+tab:setOrder(2)
+```
+
+Destroying a selected tab automatically selects another remaining tab when available.
+
 ## Tabs and sections
 
 ```lua
@@ -242,6 +252,8 @@ These methods accept a control return object (or its GuiObject `frame`). `setCon
 | `window:setControlVisible(control, visible)` | Shows or hides a control. |
 | `window:setControlEnabled(control, enabled)` | Enables or disables descendant buttons. |
 | `window:setControlOrder(control, order)` | Changes a control frame's layout order. |
+| `window:setControlText(control, text)` | Updates the first text label inside a control. |
+| `window:setControlValue(control, value)` | Calls a control's existing `set(value)` method. |
 | `window:destroy()` | Disconnects tracked window connections and removes its UI. |
 | `window:attachToTopMenu(label)` | Adds a SpaceUI entry to the supported Roblox top-menu area. |
 | `window:addBuiltInSettingsAndConfigs()` | Adds the library's built-in Settings and Configs tab. |
