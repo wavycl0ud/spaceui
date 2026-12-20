@@ -1,6 +1,6 @@
 # SpaceUI API reference
 
-This page documents the public methods found in the current SpaceUI source. It intentionally does not describe planned controls as if they already exist.
+This page describes the current source in the private repository. Executor support varies; this is not a Roblox Studio plugin or a ModuleScript build.
 
 ## Install
 
@@ -9,77 +9,43 @@ loadstring(game:HttpGet("https://spaceui.spaceui.workers.dev/loader.lua"))()
 local SpaceUI = (getgenv and getgenv().SpaceUI) or _G.SpaceUI
 ```
 
-The loader and library are intended for Roblox executor environments. This is not a normal Roblox Studio plugin or a ModuleScript installation.
-
 ## Create a window
 
 ```lua
 local window = SpaceUI.new({
     title = "My UI",
     startHidden = false,
-    includeHome = false,
+    includeHome = true,
     noTutorial = true,
     size = UDim2.fromOffset(900, 620),
     position = UDim2.new(0.5, 0, 0.5, 0),
     accent = 1,
+    bannerFile = "my-banner.png",
+    bannerHeight = 140,
     textBoost = 2,
     userScale = 1.0,
     toggleKey = Enum.KeyCode.RightShift,
 })
 ```
 
-Recognised options in the current source:
+Options include `title`, `startHidden`, `includeHome`, `noTutorial`, `size`, `position`, `logoImageId`, `logoFile`, `accent`, `bannerFile`, `bannerAnim`, `bannerHeight`, `textBoost`, `userScale`, and `toggleKey`. The default toggle key is Right Shift; set `toggleKey = false` to disable the keyboard shortcut. Escape hides the window.
 
-| Option | Purpose |
-| --- | --- |
-| `title` | Window title. |
-| `startHidden` | Start with the window hidden. |
-| `includeHome` | Include the built-in Home tab; defaults to enabled. |
-| `noTutorial` | Skip the opening toggle-button tutorial. |
-| `size` | Window size as a Roblox `UDim2`. |
-| `position` | Window position as a Roblox `UDim2`. |
-| `logoImageId` | Optional numeric Roblox image asset ID. |
-| `logoFile` | Optional local logo filename. |
-| `accent` | Accent selection/index accepted by `SpaceUI.setAccent`. |
-| `bannerFile` | Local banner filename. |
-| `bannerAnim` | Banner animation configuration passed to the banner setter. |
-| `textBoost` | Text-size adjustment. |
-| `userScale` | UI scale multiplier. |
-| `toggleKey` | Keyboard key used to show/hide the window; defaults to `Enum.KeyCode.RightShift`. Set to `false` to disable. |
-
-The old webhook/reporting option is not supported in the current release. SpaceUI does not automatically transmit feedback, crash reports, player identifiers or game-session details.
-
-Tabs and sections can be removed after creation:
-
-```lua
-section:destroy()
-tab:destroy()
-tab:setOrder(2)
-```
-
-Destroying a selected tab automatically selects another remaining tab when available.
+The library creates a floating toggle button. It does not automatically insert an entry into Roblox's Friends/chat menu. The optional `window:attachToTopMenu(label)` method remains available if a script explicitly calls it.
 
 ## Tabs and sections
 
 ```lua
-local mainTab = window:tab("Main", "house")
-local actions = mainTab:section("Actions")
+local tab = window:tab("Main", "house")
+local actions = tab:section("Actions")
+local settingsTab, settings = window:quickTab("Settings", "gear", "Preferences")
 
-local settingsTab = window:tab("Settings", "gear")
-local settings = settingsTab:section("Preferences")
+tab:select()
+tab:setOrder(2)
+settings:destroy()
+tab:destroy()
 ```
 
-You can also create a tab and its first section together:
-
-```lua
-local tab, section = window:quickTab("Tools", "wrench", "Actions")
-```
-
-Select an existing tab with:
-
-```lua
-mainTab:select()
-```
+Destroying the selected tab selects another remaining tab when available. `section:destroy()` removes that section; `tab:destroy()` removes the tab and its page.
 
 ## Controls
 
@@ -96,8 +62,6 @@ local button = actions:button("Run", {
 })
 ```
 
-The options-table form supports `icon`, `primary`, `height` and `callback`. The returned object has `frame`, `setText(text)` and `destroy()`.
-
 ### Toggle
 
 ```lua
@@ -110,22 +74,18 @@ local toggle = actions:toggle("Enabled", {
 })
 ```
 
-The returned object has `frame`, `get()`, `set(value)` and `destroy()`.
-
 ### Slider
 
 ```lua
-local slider = actions:slider("Speed", "gauge", 0, 100, 50, function(value)
+local speed = actions:slider("Speed", "gauge", 0, 100, 50, function(value)
     print("Speed:", value)
 end)
 ```
 
-Arguments: `text, icon, minimum, maximum, default, callback`. The returned object has `frame`, `get()`, `set(value)` and `destroy()`.
-
 ### Dropdown
 
 ```lua
-local dropdown = actions:dropdown("Mode", "list", {
+local mode = actions:dropdown("Mode", "list", {
     { label = "Normal", value = "normal" },
     { label = "Fast", value = "fast" },
 }, "normal", function(value, option)
@@ -133,7 +93,7 @@ local dropdown = actions:dropdown("Mode", "list", {
 end)
 ```
 
-Options can be strings or tables containing `label` and `value`. The returned object has `frame`, `get()`, `set(value)` and `destroy()`.
+Options may be strings or tables with `label` and `value`.
 
 ### Multi-select dropdown
 
@@ -147,7 +107,7 @@ local modes = actions:multiDropdown("Modes", "list", {
 end)
 ```
 
-The callback receives an array of selected values after the user presses Done. The returned object has `frame`, `get()`, `set(values)`, `destroy()` and `setVisible(boolean)`.
+The callback receives the selected values after Done is pressed.
 
 ### Keybind
 
@@ -157,64 +117,53 @@ local bind = actions:keybind("Toggle feature", Enum.KeyCode.G, function(key)
 end)
 ```
 
-Tap/click the key field and press a keyboard key to assign it. The callback runs when the assigned key is pressed. Click/tap the key field and press a keyboard key to assign it. On touch-only devices, the keybind can still be displayed but requires a connected keyboard to assign/use a physical key.
+Tap/click the key field, then press a keyboard key to assign it. The callback runs when that key is pressed. A physical keyboard is required to capture and use a keybind; touch-only devices can display the control but cannot assign a physical key.
 
-### Text input
+### Text input, label, paragraph and divider
 
 ```lua
 local input = settings:input("Player name", "Enter a name", function(value, enterPressed)
     print(value, enterPressed)
-end, {
-    default = "",
-})
-```
+end, { default = "" })
 
-The callback runs when focus is lost. The returned object has `frame`, `get()`, `set(value)` and `destroy()`.
-
-### Label, paragraph and divider
-
-```lua
 local label = settings:label("Status: ready", { size = 14 })
-local paragraph = settings:paragraph("A longer description goes here.", { size = 14 })
+local paragraph = settings:paragraph("A longer description.", { size = 14 })
 local divider = settings:divider()
 ```
 
-Labels and paragraphs return `frame`, `setText(text)` and `destroy()`. Dividers return `frame` and `destroy()`.
+Controls that expose a return object provide a `frame` and their supported `get()`, `set(value)`, `setText(text)`, or `destroy()` methods. Exact methods vary by control type.
 
-### Accent colour picker
+## Appearance and banner customisation
+
+Built-in Settings includes Notifications, Haptics, Black Hole Loading, Button size, Text boost, UI scale, Accent color, and Banner controls.
+
+- **Banner height:** Settings → Banner → Banner height. The slider adjusts the preview and Home banner together, from 90 to 200 px (default 116 px).
+- **Persistence:** Banner height is saved in automatic settings and named config snapshots.
+- **Banner motion:** The switch controls animated banner motion. When motion is off, animated GIF playback pauses after the first displayed frame.
+- **GIFs:** The customizer can convert a local GIF in `SpaceUI_Configs` into PNG frame assets. `SpaceUI.convertGifFile(filename)` requires executor file functions and `getcustomasset`; GIF files are limited to 3 MB and decoding is capped at 40 frames. Actual playback depends on the executor's custom-asset support.
 
 ```lua
-settings:colorPicker("Accent color", function(index, accentInfo)
-    print("Accent selected:", index, accentInfo.name)
-end)
+SpaceUI.setBannerHeight(150)
+local height = SpaceUI.getBannerHeight()
+
+SpaceUI.setBannerMotion(false)
+SpaceUI.setLoadingAnimationEnabled(true)
+local enabled = SpaceUI.getLoadingAnimationEnabled()
 ```
 
-The current picker uses the library's built-in accent choices.
+The built-in accent picker uses SpaceUI's preset accent colours. The selected colour is visually emphasised.
 
-## Keyboard controls
-
-By default, press **Right Shift** to show or hide the window. Press **Escape** to hide it. Keyboard shortcuts are ignored while a text box is focused or when Roblox marks the input as already processed (for example, chat input).
-
-Choose a different key when creating the window:
+## Keyboard shortcut
 
 ```lua
-local window = SpaceUI.new({
-    title = "My UI",
-    toggleKey = Enum.KeyCode.Insert,
-})
-```
-
-Change the key later, or disable the shortcut:
-
-```lua
-window:setToggleKey(Enum.KeyCode.Home)
-window:setToggleKey("RightControl") -- key names are also accepted
-window:setToggleKey(false) -- disable the keyboard toggle
+window:setToggleKey(Enum.KeyCode.Insert)
+window:setToggleKey("RightControl")
+window:setToggleKey(false) -- disable keyboard shortcut
 
 local currentKey = window:getToggleKey()
 ```
 
-The mouse/touch toggle button remains available even when the keyboard shortcut is disabled. `setToggleKey` returns `true` when the value is accepted and `false` for an invalid key.
+The mouse/touch toggle button remains available when the keyboard shortcut is disabled. Keyboard shortcuts are ignored while a text box is focused or when Roblox marks the input as already processed.
 
 ## Dialogs and control management
 
@@ -224,85 +173,81 @@ window:confirm("Delete config?", "This cannot be undone.", function()
 end, function()
     print("Cancelled")
 end)
-```
 
-`window:confirm(title, message, onConfirm, onCancel)` displays an in-window confirmation popup. Tapping outside or Cancel invokes `onCancel`; Confirm invokes `onConfirm`.
-
-Control visibility, enabled state and ordering can be changed without destroying the control:
-
-```lua
 window:setControlVisible(button, false)
 window:setControlEnabled(button, false)
 window:setControlOrder(button, 2)
+window:setControlText(button, "Updated")
+window:setControlValue(toggle, true)
 ```
 
-These methods accept a control return object (or its GuiObject `frame`). `setControlVisible` and `setControlEnabled` return `true` when the target is valid.
+The control-management methods accept a control return object or its GuiObject `frame`. They return a boolean indicating whether the target was accepted.
+
+## Loading animation
+
+```lua
+window:withLoading("Loading data", function(setProgress)
+    setProgress(0.25)
+    -- Perform a substantial load here.
+    setProgress(0.75)
+    -- Finish the load.
+end)
+```
+
+The callback receives `setProgress(value)`; values from 0 to 1 or 0 to 100 are accepted. The black-hole loading animation can be disabled in Settings. Use this for substantial loading tasks, not quick button actions.
 
 ## Window methods
 
-| Method | Description |
-| --- | --- |
-| `window:notify(message, kind)` | Sends a Roblox notification. Kinds used by the library include `info`, `success`, `warn` and `error`. |
-| `window:show()` | Shows the window. |
-| `window:hide()` | Hides the window. |
-| `window:toggle()` | Toggles visibility. |
-| `window:setToggleKey(key)` | Changes or disables the keyboard toggle key. |
-| `window:getToggleKey()` | Returns the current `Enum.KeyCode`, or `nil` if disabled. |
-| `window:confirm(title, message, onConfirm, onCancel)` | Opens a confirmation dialog. |
-| `window:setControlVisible(control, visible)` | Shows or hides a control. |
-| `window:setControlEnabled(control, enabled)` | Enables or disables descendant buttons. |
-| `window:setControlOrder(control, order)` | Changes a control frame's layout order. |
-| `window:setControlText(control, text)` | Updates the first text label inside a control. |
-| `window:setControlValue(control, value)` | Calls a control's existing `set(value)` method. |
-| `window:destroy()` | Disconnects tracked window connections and removes its UI. |
-| `window:attachToTopMenu(label)` | Adds a SpaceUI entry to the supported Roblox top-menu area. |
-| `window:addBuiltInSettingsAndConfigs()` | Adds the library's built-in Settings and Configs tab. |
+- `window:notify(message, kind)`
+- `window:show()`, `window:hide()`, `window:toggle()`
+- `window:setToggleKey(key)`, `window:getToggleKey()`
+- `window:confirm(title, message, onConfirm, onCancel)`
+- `window:setControlVisible(control, visible)`
+- `window:setControlEnabled(control, enabled)`
+- `window:setControlOrder(control, order)`
+- `window:setControlText(control, text)`
+- `window:setControlValue(control, value)`
+- `window:withLoading(title, callback)`
+- `window:destroy()`
+- `window:attachToTopMenu(label)` (explicit opt-in)
+- `window:addBuiltInSettingsAndConfigs()`
 
-## Config import/export and validation
+## Configs and capability checks
 
 ```lua
-local json, err = SpaceUI.exportConfig() -- exports current settings as versioned JSON
+local json, exportError = SpaceUI.exportConfig()
 if json then
-    print(json)
+    local ok, importError = SpaceUI.importConfig(json, "backup")
+    if not ok then warn(importError) end
 end
 
-local ok, reason = SpaceUI.importConfig(json, "backup") -- optionally save under a name
-if not ok then warn(reason) end
-
-local valid, validationError = SpaceUI.validateConfigSnapshot(snapshot)
+local valid, reason = SpaceUI.validateConfigSnapshot(snapshot)
+local capabilities = SpaceUI.getCapabilities()
 ```
 
-New snapshots use schema version 2. Older unversioned snapshots are treated as version 1 for backward compatibility. Invalid values and unsupported versions are rejected before applying settings. `SpaceUI.getCapabilities()` reports which executor file/HTTP/compilation functions are available.
+New config snapshots use schema version 3. Import accepts the older version-2 export wrapper and legacy unversioned snapshots. Validation rejects unsupported versions and out-of-range values before applying settings.
 
-## Global configuration methods
-
-The source exposes these methods on `SpaceUI`:
+Global config methods:
 
 - `SpaceUI.saveConfig(name)`
 - `SpaceUI.loadConfig(name)`
 - `SpaceUI.deleteConfig(name)`
 - `SpaceUI.listConfigs()`
 - `SpaceUI.getConfigSnapshot()`
-- `SpaceUI.applyConfigSnapshot(table)`
-- `SpaceUI.validateConfigSnapshot(table)`
+- `SpaceUI.applyConfigSnapshot(snapshot)`
+- `SpaceUI.validateConfigSnapshot(snapshot)`
 - `SpaceUI.exportConfig(name?)` / `SpaceUI.importConfig(json, saveName?)`
 - `SpaceUI.getCapabilities()`
-- `SpaceUI.setAccent(index)` / `SpaceUI.getAccent()`
-- `SpaceUI.setButtonHeight(px)` / `SpaceUI.getButtonHeight()`
-- `SpaceUI.setTextBoost(px)` / `SpaceUI.getTextBoost()`
-- `SpaceUI.setUserScale(scale)` / `SpaceUI.getUserScale()`
-- `SpaceUI.setNotifications(enabled)` / `SpaceUI.getNotificationsEnabled()`
-- `SpaceUI.setHaptics(enabled)` / `SpaceUI.getHapticsEnabled()`
-- `SpaceUI.setBannerFile(filename)` / `SpaceUI.getBannerFile()`
-- `SpaceUI.setBannerMotion(enabled)`
-- `SpaceUI.selectBannerPreset(name)`
-- `SpaceUI.listBannerFiles()`
 
-Config persistence uses executor file functions when available. Without those functions, configs only remain in memory for the current session. File persistence is therefore executor-dependent.
+Other public state methods include `setAccent/getAccent`, `setButtonHeight/getButtonHeight`, `setTextBoost/getTextBoost`, `setUserScale/getUserScale`, `setNotifications/getNotificationsEnabled`, `setHaptics/getHapticsEnabled`, `setBannerFile/getBannerFile`, `setBannerHeight/getBannerHeight`, `setBannerMotion`, `setLoadingAnimationEnabled/getLoadingAnimationEnabled`, `selectBannerPreset`, `listBannerFiles`, and `convertGifFile`.
 
-## Important limitations
+Executor file persistence requires the relevant file functions. Without them, named configs are only kept in memory for the current session. The library does not include the old hard-coded Discord webhook or automatic reporting path.
 
-- The current source now includes a basic confirmation dialog, multi-select dropdown, key-assignment row, and window methods for control visibility/enabled state/order. It still does not include tab/section removal, gamepad navigation, or a complete control-update API.
-- Keybind rows let users assign a key and notify the callback when it is assigned; scripts should bind the selected key with their own input listener.\n- The current source does not provide a Studio-safe installation path; it relies on executor-specific capabilities in several places.
-- Some callbacks and UI operations are protected with `pcall`, but that is not a substitute for a full error-reporting system.
-- This reference describes the current source snapshot, not a guarantee that every executor supports every feature.
+## Current limitations
+
+- This source is designed for executor environments and is not a Studio-safe ModuleScript build.
+- Keybinds require a physical keyboard.
+- Gamepad navigation is not implemented.
+- Resizable windows and arbitrary user-defined theme/font systems are not implemented.
+- Some capabilities vary by executor; `SpaceUI.getCapabilities()` reports the available file, HTTP and compilation functions.
+- Source-level checks do not replace testing inside Roblox on each supported executor/device.
