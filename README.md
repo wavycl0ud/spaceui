@@ -5,7 +5,7 @@ A custom Roblox UI library with tabs, sections, controls, notifications, appeara
 ## Quick start
 
 ```lua
-loadstring(game:HttpGet("https://spaceui.spaceui.workers.dev/loader.lua"))()
+loadstring(game:HttpGet("https://spaceui.spaceui.workers.dev/release.bin?rev=b561021f"))()
 local SpaceUI = (getgenv and getgenv().SpaceUI) or _G.SpaceUI
 
 local window = SpaceUI.new({
