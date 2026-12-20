@@ -19,15 +19,15 @@ This roadmap separates features verified in the current source from work that is
 ## Recommended next improvements
 
 - [x] Add a configurable keyboard shortcut to toggle the window (Right Shift by default, Escape to hide; touch toggle remains available)
-- [ ] Add confirmation dialogs and a general modal API
-- [ ] Add multi-select dropdowns (keep the existing single-select dropdown)
-- [ ] Add public methods to update control labels, values, options and enabled/visible state
+- [x] Add a basic in-window confirmation dialog
+- [x] Add a multi-select dropdown (keep the existing single-select dropdown)
+- [x] Add public control visibility, enabled-state and layout-order methods; individual controls retain their own set/get methods where available
 - [ ] Add consistent control return objects and type annotations/documentation
-- [ ] Add tab/section/control removal and reordering APIs
-- [ ] Add configuration validation, versioning and import/export
-- [ ] Add a clear capability check for executor file, HTTP and asset functions
+- [ ] Add tab/section removal and reordering APIs (control frame ordering is available)
+- [x] Add schema-versioned config snapshots, validation and JSON import/export
+- [x] Add executor file/HTTP/loadstring capability reporting
 - [ ] Add a Studio/ModuleScript-compatible build if that is a project goal
-- [ ] Add automated static checks and a manual test checklist for desktop and mobile
+- [ ] Add automated static checks and manual PC/mobile/gamepad testing
 - [x] Removed the embedded Discord webhook, automatic error reporting and feedback/crash-report submission path from the source and deployed release
 
 ## Not currently confirmed as supported
@@ -41,7 +41,7 @@ These should not be advertised until implemented and tested:
 - Per-control keybind widgets and gamepad navigation
 - Multi-select controls
 - Public tab/section deletion
-- Full control enable/disable and visibility methods
+- Per-control text/option update methods across all control types
 
 ## Cost policy
 
