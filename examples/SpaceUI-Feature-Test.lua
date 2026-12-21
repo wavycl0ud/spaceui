@@ -57,7 +57,7 @@ local created, windowOrError = pcall(function()
         startHidden = false,
         noTutorial = true,
         toggleKey = Enum.KeyCode.RightShift,
-        accent = "Blue",
+        -- Preserve the user's saved SpaceUI accent colour.
     })
 end)
 
