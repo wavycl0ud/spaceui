@@ -42,7 +42,8 @@ settingsTab:section("About"):paragraph("Built with SpaceUI.")
 ## Documentation
 
 - [Full API reference](API.md) — constructor options, documented controls, return values and window/config methods.
-- [Correct vs incorrect usage guide](USAGE-GUIDE.md) — practical examples of common mistakes and their safer alternatives.
+- [Correct vs incorrect usage guide](USAGE-GUIDE.md) — practical examples of common API mistakes and safer alternatives.
+- [Loading troubleshooting](LOADING-TROUBLESHOOTING.md) — startup anti-patterns, optional setup that can block UI creation, and safer error handling.
 - [Development roadmap](ROADMAP.md) — what already exists and what still needs implementation.
 - [Feature test script](examples/SpaceUI-Feature-Test.lua) — creates a multi-tab test UI and exercises the public controls/API.
 
