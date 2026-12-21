@@ -1,11 +1,13 @@
 # SpaceUI API reference
 
+Current public release: **1.2.0**. Use the stable Cloudflare loader URL shown below.
+
 This page describes the current source in the private repository. Executor support varies; this is not a Roblox Studio plugin or a ModuleScript build.
 
 ## Install
 
 ```lua
-loadstring(game:HttpGet("https://spaceui.spaceui.workers.dev/release.bin?rev=b561021f"))()
+loadstring(game:HttpGet("https://spaceui.spaceui.workers.dev/loader.lua"))()
 local SpaceUI = (getgenv and getgenv().SpaceUI) or _G.SpaceUI
 ```
 
@@ -242,6 +244,10 @@ Global config methods:
 Other public state methods include `setAccent/getAccent`, `setButtonHeight/getButtonHeight`, `setTextBoost/getTextBoost`, `setUserScale/getUserScale`, `setNotifications/getNotificationsEnabled`, `setHaptics/getHapticsEnabled`, `setBannerFile/getBannerFile`, `setBannerHeight/getBannerHeight`, `setBannerMotion`, `setLoadingAnimationEnabled/getLoadingAnimationEnabled`, `selectBannerPreset`, `listBannerFiles`, and `convertGifFile`.
 
 Executor file persistence requires the relevant file functions. Without them, named configs are only kept in memory for the current session. The library does not include the old hard-coded Discord webhook or automatic reporting path.
+
+## Feature test script
+
+Run [examples/SpaceUI-Feature-Test.lua](examples/SpaceUI-Feature-Test.lua) in a supported executor. It creates a multi-tab test window, exercises the controls, and provides buttons for the confirmation dialog, loading animation, notifications and programmatic API checks. Results are printed to the executor output. Keybind capture requires a physical keyboard; custom banner assets and persistent file features depend on executor capabilities.
 
 ## Current limitations
 
