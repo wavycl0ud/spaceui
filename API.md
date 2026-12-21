@@ -4,6 +4,8 @@ Current public release: **1.2.0**. Use the stable Cloudflare loader URL shown be
 
 This page describes the current source in the private repository. Executor support varies; this is not a Roblox Studio plugin or a ModuleScript build.
 
+**New to SpaceUI?** Read the [correct vs incorrect usage guide](USAGE-GUIDE.md) first for practical examples that help avoid common API mistakes.
+
 ## Install
 
 ```lua
@@ -21,6 +23,8 @@ local window = SpaceUI.new({
     noTutorial = true,
     size = UDim2.fromOffset(900, 620),
     position = UDim2.new(0.5, 0, 0.5, 0),
+    logoImageId = nil,
+    logoFile = "space_logo.png",
     accent = 1,
     bannerFile = "my-banner.png",
     bannerHeight = 140,
@@ -139,6 +143,7 @@ Controls that expose a return object provide a `frame` and their supported `get(
 
 Built-in Settings includes Notifications, Haptics, Black Hole Loading, Button size, Text boost, UI scale, Accent color, and Banner controls.
 
+- **Adding Settings:** `SpaceUI.new()` does not automatically add the built-in Settings and Configs tab. Call `window:addBuiltInSettingsAndConfigs()` once per window if you want it.
 - **Banner height:** Settings → Banner → Banner height. The slider adjusts the preview and Home banner together, from 90 to 200 px (default 116 px).
 - **Persistence:** Banner height is saved in automatic settings and named config snapshots.
 - **Banner motion:** The switch controls animated banner motion. When motion is off, animated GIF playback pauses after the first displayed frame.
