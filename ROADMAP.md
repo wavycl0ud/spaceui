@@ -1,5 +1,7 @@
 # SpaceUI development roadmap
 
+Current public release: **1.2.0**.
+
 This roadmap distinguishes implemented source features from work that still needs development or runtime verification.
 
 ## Implemented in the current source
@@ -26,6 +28,8 @@ This roadmap distinguishes implemented source features from work that still need
 - [x] Cleanup of tracked window connections on window destruction
 - [x] Removed the embedded Discord webhook and automatic error/feedback reporting path
 
+- [x] Add a public feature-test example covering window creation, tabs, sections, controls and API helpers
+
 ## Still to do
 
 - [ ] Add consistent typed documentation and return-object contracts for every control
@@ -43,6 +47,10 @@ This roadmap distinguishes implemented source features from work that still need
 - Resizable windows
 - Gamepad navigation
 - Studio-safe standalone installation
+
+## Testing notes
+
+The public [feature test script](examples/SpaceUI-Feature-Test.lua) checks the main UI/API surface from inside a supported executor. It does not replace manual testing on each executor/device. Keybind capture requires a physical keyboard, while GIF conversion and persistent config storage depend on executor file APIs and custom-asset support.
 
 ## Cost policy
 
