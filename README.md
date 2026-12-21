@@ -5,7 +5,7 @@ A custom Roblox UI library with tabs, sections, controls, notifications, appeara
 ## Quick start
 
 ```lua
-loadstring(game:HttpGet("https://spaceui.spaceui.workers.dev/release.bin?rev=b561021f"))()
+loadstring(game:HttpGet("https://spaceui.spaceui.workers.dev/loader.lua"))()
 local SpaceUI = (getgenv and getgenv().SpaceUI) or _G.SpaceUI
 
 local window = SpaceUI.new({
@@ -43,6 +43,11 @@ settingsTab:section("About"):paragraph("Built with SpaceUI.")
 
 - [Full API reference](API.md) — constructor options, every currently documented control, return values and window/config methods.
 - [Development roadmap](ROADMAP.md) — what already exists and what still needs implementation.
+- [Feature test script](examples/SpaceUI-Feature-Test.lua) — creates a multi-tab test UI and exercises the public controls/API.
+
+## Current release
+
+SpaceUI 1.2.0 is served through the [stable loader](https://spaceui.spaceui.workers.dev/loader.lua). The [encrypted release payload](https://spaceui.spaceui.workers.dev/release.bin) and [version information](https://spaceui.spaceui.workers.dev/version.json) are also available.
 
 ## Notes
 
