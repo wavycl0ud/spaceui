@@ -69,6 +69,19 @@ end
 local window = windowOrError
 check("Window created", type(window) == "table")
 
+-- Restore the library's complete built-in Settings and Configs tab.
+-- SpaceUI.new() creates the window shell; this method adds the normal
+-- Settings tab (notifications, haptics, loading, appearance, banner, configs).
+local settingsOk, settingsError = pcall(function()
+    assert(type(window.addBuiltInSettingsAndConfigs) == "function",
+        "This SpaceUI release does not expose addBuiltInSettingsAndConfigs")
+    window:addBuiltInSettingsAndConfigs()
+end)
+check("Built-in Settings and Configs tab", settingsOk, settingsError)
+if not settingsOk then
+    warn("[SpaceUI Test] Settings could not be created: " .. tostring(settingsError))
+end
+
 local mainTab = window:tab("Main", "house")
 local mainSection = mainTab:section("Test status")
 local statusLabel
