@@ -41,7 +41,8 @@ settingsTab:section("About"):paragraph("Built with SpaceUI.")
 
 ## Documentation
 
-- [Full API reference](API.md) — constructor options, every currently documented control, return values and window/config methods.
+- [Full API reference](API.md) — constructor options, documented controls, return values and window/config methods.
+- [Correct vs incorrect usage guide](USAGE-GUIDE.md) — practical examples of common mistakes and their safer alternatives.
 - [Development roadmap](ROADMAP.md) — what already exists and what still needs implementation.
 - [Feature test script](examples/SpaceUI-Feature-Test.lua) — creates a multi-tab test UI and exercises the public controls/API.
 
@@ -55,4 +56,3 @@ SpaceUI 1.2.0 is served through the [stable loader](https://spaceui.spaceui.work
 - Saving configs between sessions depends on executor file-system functions. Without them, configs are only kept in memory.
 - This repository documents the public API; it does not contain the private implementation source.
 - Examples are based on the current source audit. Test on your target executor before relying on an API in a production script.
-
