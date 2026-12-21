@@ -324,6 +324,34 @@ local function runApiChecks()
         apiCheck("applyConfigSnapshot", applyOk and applied == true)
     end
 
+    -- Save/load/list/delete a uniquely named temporary config, then remove it.
+    local tempConfigName = "spaceui_feature_test_" .. tostring(math.floor(os.clock() * 1000000))
+    local saveOk, savedName = pcall(function()
+        return SpaceUI.saveConfig(tempConfigName)
+    end)
+    apiCheck("saveConfig", saveOk and savedName == tempConfigName)
+
+    local listOk, configNames = pcall(function()
+        return SpaceUI.listConfigs()
+    end)
+    local foundTempConfig = false
+    if listOk and type(configNames) == "table" then
+        for _, name in ipairs(configNames) do
+            if name == tempConfigName then foundTempConfig = true end
+        end
+    end
+    apiCheck("listConfigs", listOk and foundTempConfig)
+
+    local loadOk, configLoaded = pcall(function()
+        return SpaceUI.loadConfig(tempConfigName)
+    end)
+    apiCheck("loadConfig", loadOk and configLoaded == true)
+
+    local deleteOk = pcall(function()
+        SpaceUI.deleteConfig(tempConfigName)
+    end)
+    apiCheck("deleteConfig", deleteOk)
+
     local capabilitiesOk, capabilities = pcall(function()
         return SpaceUI.getCapabilities()
     end)
