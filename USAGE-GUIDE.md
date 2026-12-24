@@ -398,6 +398,81 @@ local tab = window:tab("Still using this")
 - [ ] Do not use a window after calling `:destroy()`.
 - [ ] Check `SpaceUI.getCapabilities()` before relying on optional executor features.
 
+## 13. Add a custom banner
+
+### Correct
+
+```lua
+-- Put the image file in the executor file manager's SpaceUI_Configs folder.
+-- Then select its filename in Settings > Banner > Customize > Config file.
+SpaceUI.setBannerFile("my-banner.png")
+print("Current banner:", SpaceUI.getBannerFile())
+```
+
+Supported extensions are PNG, JPG/JPEG, GIF, WEBP and BMP. The executor must expose the file-system functions SpaceUI checks and `getcustomasset`. GIF conversion additionally needs the relevant file APIs and has size/frame limits.
+
+### Incorrect
+
+```lua
+-- Wrong: this is not a Roblox asset ID or a URL.
+SpaceUI.setBannerFile("https://example.com/banner.png")
+
+-- Wrong: the library expects a local filename in SpaceUI_Configs.
+SpaceUI.setBannerFile("Downloads/banner.png")
+```
+
+**Rule:** download the image first, put it directly inside `SpaceUI_Configs`, then choose the filename from the Config file dropdown. The in-library **How to** guide shows the same steps.
+
+## 14. Use notifications with a supported kind
+
+### Correct
+
+```lua
+window:notify("Profile loaded", "success")
+window:notify("Some options are unavailable", "warn", 7)
+window:notify("Could not save settings", "error", 8)
+```
+
+### Incorrect
+
+```lua
+-- Wrong: "green" is not a notification kind.
+window:notify("Saved", "green")
+```
+
+**Rule:** use `info`, `success`, `warn` / `warning`, or `error`. Duration defaults to 5 seconds and is limited to 2–15 seconds.
+
+## 15. Read and replace dropdown options safely
+
+### Correct
+
+```lua
+local mode = actions:dropdown("Mode", "list", {
+    { label = "Safe", value = "safe" },
+    { label = "Fast", value = "fast" },
+}, "safe", function(value)
+    print("Selected value:", value)
+end)
+
+print(mode:get())
+local options = mode:getOptions()
+mode:setOptions({
+    { label = "Safe mode", value = "safe" },
+    { label = "Performance", value = "performance" },
+}, "safe")
+```
+
+### Incorrect
+
+```lua
+-- Wrong: this reads the control object as if it were the selected string.
+if mode == "safe" then
+    print("Safe mode")
+end
+```
+
+**Rule:** use `:get()` to read the selected value. Use `:setOptions(newOptions, newDefault)` to replace choices; SpaceUI preserves the current value if it remains valid, otherwise it chooses the valid fallback.
+
 ## Related documentation
 
 - [README / Quick start](README.md)
