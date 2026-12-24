@@ -165,6 +165,58 @@ local divider = settings:divider()
 
 Controls that expose a return object provide a `frame` and their supported `get()`, `set(value)`, `setText(text)`, or `destroy()` methods. Exact methods vary by control type.
 
+## Control return objects and callback contracts
+
+Every control factory returns a small control object unless noted otherwise. The `frame` field is the control's root GuiObject and can be passed to the window control-management methods. The `:destroy()` method removes that control's UI. Do not assume that every control has the same methods.
+
+| Control | Return-object methods | Callback arguments and timing |
+|---|---|---|
+| Button | `frame`, `:setText(text)`, `:destroy()` | No arguments; runs when activated. |
+| Toggle | `frame`, `:get()`, `:set(boolean)`, `:destroy()` | `callback(enabled)`; runs after user activation. Programmatic `:set()` does **not** call it. |
+| Slider | `frame`, `:get()`, `:set(number)`, `:destroy()` | `callback(value)`; runs as the user changes the slider. Programmatic `:set()` does **not** call it. |
+| Dropdown | `frame`, `:get()`, `:set(value)`, `:getOptions()`, `:setOptions(options, default?)`, `:destroy()` | `callback(value, option)`; runs when a choice is made by the user or when `:set()` selects a matching option. `:setOptions()` does **not** call it. |
+| Multi-select dropdown | `frame`, `:get()`, `:set(values)`, `:destroy()` | `callback(values)`; runs when the user presses **Done**, with an array of selected values. |
+| Keybind | `frame`, `:get()`, `:set(Enum.KeyCode)`, `:setVisible(boolean)`, `:destroy()` | `callback(keyCode)`; runs when the assigned key is pressed. |
+| Text input | `frame`, `:get()`, `:set(value)`, `:destroy()` | `callback(text, enterPressed)`; runs when focus is lost. The second argument indicates whether Enter was pressed. |
+| Label / paragraph | `frame`, `:setText(text)`, `:destroy()` | No callback. |
+| Divider | `frame`, `:destroy()` | No callback. |
+| Color picker | `frame`, `:destroy()` | `callback(index, accentInfo)`; runs when the user selects a preset swatch. The factory does not return `:get()` or `:set()` methods. |
+
+### Important programmatic-update behaviour
+
+- **Toggle:** `:set(value)` updates the visual state but does not invoke the toggle callback.
+- **Slider:** `:set(value)` updates the displayed value and knob but does not invoke the slider callback.
+- **Dropdown:** `:set(value)` invokes the callback only when the value matches an available option. A non-matching value is still stored/displayed as text but does not invoke the callback. Prefer setting a value that exists in `:getOptions()`.
+- **Dropdown options:** `:setOptions()` preserves the current selection if possible; otherwise it selects the valid requested default, the first new option, or `nil`. It does not invoke the selection callback.
+- **Multi-select dropdown:** `:set(values)` updates selection and summary text without invoking the callback. The callback is user-commit-only (Done button).
+- **Keybind:** `:set(value)` accepts an `Enum.KeyCode` item. It does not invoke the keybind callback.
+- **Input:** `:set(value)` updates the text field without invoking the callback; the callback runs on focus loss.
+- **Button, label, paragraph, divider and color picker:** these do not expose a general value getter/setter pair.
+
+### Example: use the returned control objects
+
+```lua
+local enabled = actions:toggle("Enabled", false, function(value)
+    print("User changed Enabled:", value)
+end)
+
+local amount = actions:slider("Amount", "gauge", 0, 100, 25, function(value)
+    print("User selected:", value)
+end)
+
+-- Read current values.
+print(enabled:get(), amount:get())
+
+-- Update visuals/state without firing their callbacks.
+enabled:set(true)
+amount:set(50)
+
+-- Remove one control when it is no longer needed.
+-- enabled:destroy()
+```
+
+The window-level `setControlVisible`, `setControlEnabled`, `setControlOrder`, `setControlText`, and `setControlValue` methods return `true` when the supplied control object/frame is accepted and `false` otherwise. Their exact effect depends on the control type; use the control's own documented methods for value reads and type-specific updates.
+
 ## Appearance and banner customisation
 
 Built-in Settings includes Notifications, Haptics, Black Hole Loading, Button size, Text boost, UI scale, Accent color, and Banner controls. Banner controls are collapsed behind **Customize** so the settings page stays compact. The **How to** button opens the four-step local-image guide.
