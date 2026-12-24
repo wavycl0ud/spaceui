@@ -33,12 +33,14 @@ This roadmap distinguishes implemented source features from work that still need
 ## Still to do
 
 - [ ] Add consistent typed documentation and return-object contracts for every control
-- [ ] Add an API to update dropdown options in place
-- [ ] Add gamepad navigation and focus management
+- [x] Add dropdown `getOptions()` and `setOptions(newOptions, newDefault)`
+- [ ] Revisit keyboard/gamepad navigation only when there is a real supported use case and willing testers; console executor support is not currently part of the target
 - [ ] Add a Studio/ModuleScript-compatible build if that becomes a project goal
-- [ ] Add automated Luau syntax/static checks
-- [ ] Complete manual PC, mobile, and gamepad testing across supported executors
+- [ ] Expand automated checks beyond syntax compilation once Roblox/executor global definitions are available
+- [ ] Complete manual mobile/executor testing (project owner); PC testing when safe testers and a suitable environment are available
 - [ ] Audit and clean up banner listeners when windows/sections are destroyed
+- [x] Collapse banner customisation by default and add a compact in-library four-step custom-banner guide
+- [x] Replace the duplicate large banner-height preview in Settings with a compact slider; the Home banner remains the visual preview
 
 ## Not currently supported
 
@@ -47,6 +49,10 @@ This roadmap distinguishes implemented source features from work that still need
 - Resizable windows
 - Gamepad navigation
 - Studio-safe standalone installation
+
+## Automated checks
+
+A GitHub Actions workflow in the private source repository builds the official Luau compiler and runs a syntax-compilation check on `Space ui.txt`. This catches parser/compiler errors, but it is not a Roblox runtime test and does not yet perform full type analysis against Roblox and executor globals. The type-analysis stage should be added after suitable environment definitions are prepared.
 
 ## Testing notes
 
