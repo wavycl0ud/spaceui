@@ -99,7 +99,33 @@ local mode = actions:dropdown("Mode", "list", {
 end)
 ```
 
-Options may be strings or tables with `label` and `value`.
+Options may be strings or tables with `label` and `value`. For table options, the player sees `label`, while your callback and `:get()` receive `value`.
+
+```lua
+local mode = actions:dropdown("Mode", "list", {
+    { label = "Safe / recommended", value = "safe" },
+    { label = "Fast", value = "fast" },
+    { label = "Experimental", value = "experimental" },
+}, "safe", function(value, option)
+    print("Stored value:", value)
+    print("Chosen label:", option and option.label)
+end)
+
+print(mode:get()) -- "safe"
+mode:set("fast")
+local currentOptions = mode:getOptions()
+
+mode:setOptions({
+    { label = "Safe mode", value = "safe" },
+    { label = "Performance mode", value = "performance" },
+}, "safe")
+```
+
+- `:get()` returns the selected value.
+- `:set(value)` changes the selected value.
+- `:getOptions()` returns a shallow copy of the current options array.
+- `:setOptions(newOptions, newDefault?)` replaces the choices. If the old selection still exists it is preserved; otherwise the valid `newDefault`, first option, or `nil` is selected. It returns `true` on success or `false, reason` if the argument is invalid.
+- Each option value should be unique. Use a stable `value` even if you later change the visible `label`.
 
 ### Multi-select dropdown
 
@@ -141,7 +167,28 @@ Controls that expose a return object provide a `frame` and their supported `get(
 
 ## Appearance and banner customisation
 
-Built-in Settings includes Notifications, Haptics, Black Hole Loading, Button size, Text boost, UI scale, Accent color, and Banner controls.
+Built-in Settings includes Notifications, Haptics, Black Hole Loading, Button size, Text boost, UI scale, Accent color, and Banner controls. Banner controls are collapsed behind **Customize** so the settings page stays compact. The **How to** button opens the four-step local-image guide.
+
+### Add a custom banner
+
+1. Download an image in PNG, JPG/JPEG, GIF, WEBP or BMP format.
+2. Open the executor file manager/workspace and find or create `SpaceUI_Configs`.
+3. Put the image file directly inside that folder.
+4. In SpaceUI Settings → Banner → Customize, open **Config file** and select the image.
+
+The executor must provide the required file-system functions and `getcustomasset`. If the image does not appear, check those capabilities and confirm the file is directly inside `SpaceUI_Configs`. GIF conversion has additional limits described below.
+
+```lua
+SpaceUI.setBannerFile("my-banner.png")
+print(SpaceUI.getBannerFile())
+SpaceUI.setBannerHeight(150) -- clamped to 90–200
+print(SpaceUI.getBannerHeight())
+SpaceUI.setBannerMotion(false) -- pauses GIF playback after its first frame
+SpaceUI.selectBannerPreset("Black Hole", true)
+local availableFiles = SpaceUI.listBannerFiles()
+```
+
+There is no public `getBannerMotion()` method in the current source. Do not assume one exists.
 
 - **Adding Settings:** `SpaceUI.new()` does not automatically add the built-in Settings and Configs tab. Call `window:addBuiltInSettingsAndConfigs()` once per window if you want it.
 - **Banner height:** Settings → Banner → Banner height. The slider adjusts the preview and Home banner together, from 90 to 200 px (default 116 px).
@@ -202,6 +249,35 @@ end)
 ```
 
 The callback receives `setProgress(value)`; values from 0 to 1 or 0 to 100 are accepted. The black-hole loading animation can be disabled in Settings. Use this for substantial loading tasks, not quick button actions.
+
+## Notifications
+
+Use `window:notify(message, kind, duration?)` to show a notification. Supported kinds are `"info"`, `"success"`, `"warn"` (or `"warning"`) and `"error"`. Duration defaults to 5 seconds and is clamped to 2–15 seconds.
+
+```lua
+window:notify("Settings saved", "success")
+window:notify("A feature is unavailable", "warn", 7)
+window:notify("Could not load the image", "error", 8)
+window:notify("Loading your profile...", "info", 4)
+```
+
+Notifications can be disabled in built-in Settings or through `SpaceUI.setNotifications(false)`. Read the state with `SpaceUI.getNotificationsEnabled()`.
+
+## Getter and setter pattern
+
+| Setting | Set | Get |
+|---|---|---|
+| Banner file | `setBannerFile(file)` | `getBannerFile()` |
+| Banner height | `setBannerHeight(height)` | `getBannerHeight()` |
+| Notifications | `setNotifications(on)` | `getNotificationsEnabled()` |
+| Haptics | `setHaptics(on)` | `getHapticsEnabled()` |
+| Loading animation | `setLoadingAnimationEnabled(on)` | `getLoadingAnimationEnabled()` |
+| Accent | `setAccent(value)` | `getAccent()` |
+| Button size | `setButtonHeight(value)` | `getButtonHeight()` |
+| Text boost | `setTextBoost(value)` | `getTextBoost()` |
+| UI scale | `setUserScale(value)` | `getUserScale()` |
+
+Check the method list before assuming a matching getter exists. Banner motion currently has a setter but no public getter.
 
 ## Window methods
 
