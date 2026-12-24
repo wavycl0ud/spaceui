@@ -50,7 +50,7 @@ settingsTab:section("About"):paragraph("Built with SpaceUI.")
 
 ## Current release
 
-SpaceUI 1.2.0 is served through the [stable loader](https://spaceui.spaceui.workers.dev/loader.lua). The [encrypted release payload](https://spaceui.spaceui.workers.dev/release.bin) and [version information](https://spaceui.spaceui.workers.dev/version.json) are also available.
+SpaceUI 1.3.0 is served through the [stable loader](https://spaceui.spaceui.workers.dev/loader.lua). The [encrypted release payload](https://spaceui.spaceui.workers.dev/release.bin) and [version information](https://spaceui.spaceui.workers.dev/version.json) are also available.
 
 ## Notes
 
