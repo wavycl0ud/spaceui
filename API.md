@@ -196,9 +196,12 @@ Every control factory returns a small control object unless noted otherwise. The
 ### Example: use the returned control objects
 
 ```lua
-local enabled = actions:toggle("Enabled", false, function(value)
-    print("User changed Enabled:", value)
-end)
+local enabled = actions:toggle("Enabled", {
+    default = false,
+    callback = function(value)
+        print("User changed Enabled:", value)
+    end,
+})
 
 local amount = actions:slider("Amount", "gauge", 0, 100, 25, function(value)
     print("User selected:", value)
